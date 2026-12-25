@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { profile } from '../data/profile';
 import { scene } from '../lib/scene';
-import { scrollToId } from '../lib/router';
+import { asset, scrollToId } from '../lib/router';
 import { Elastic, LinkButton, Mark } from '../components/ui';
 
 const LINES = ['BUILDING DIGITAL', 'EXPERIENCES', 'BEYOND LIMITS.'];
@@ -29,6 +29,7 @@ export function Hero() {
   return (
     <section id="home" className="hero">
       <div className="hero-stage" data-anchor="hero"><Mark className="poster" width={0.3} ink /></div>
+      <div className="hero-portrait" data-anchor="portrait-hero"><img src={asset('portrait.webp')} alt="" loading="lazy" /></div>
       <div className="hero-copy">
         <h1 aria-label="Building digital experiences beyond limits.">
           {LINES.map((l, i) => <Elastic key={l} text={l} className={`line-${i + 1}`} base={[92, 92, 134][i]} amount={58} />)}

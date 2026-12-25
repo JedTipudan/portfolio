@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { profile, socials } from '../data/profile';
 import { Fill } from '../components/ui';
+import { asset } from '../lib/router';
 
 /** The same person twice: as data, and as an interface. The visitor drags the line between them. */
 function IdentityPanel() {
@@ -42,25 +43,32 @@ ${profile.roles.map((r) => `    "${r}",`).join('\n')}
 export function About() {
   return (
     <section id="about" className="about wrap">
-      <h2>Not just writing code. Creating possibilities.</h2>
-      <div className="about-grid">
-        <div className="about-text">
-          {profile.about.map((p) => <p key={p}>{p}</p>)}
-          <dl className="facts">
-            <Fill label="Background" field="background" value={profile.background} />
-            <Fill label="Based in" field="location" value={profile.location} />
-            <Fill label="Education" field="education" value={profile.education} />
-            <Fill label="Availability" field="availability" value={profile.availability} />
-          </dl>
+      <div className="about-head">
+        <div>
+          <h2>Not just writing code. Creating possibilities.</h2>
+          <div className="about-text">
+            {profile.about.map((p) => <p key={p}>{p}</p>)}
+            <dl className="facts">
+              <Fill label="Background" field="background" value={profile.background} />
+              <Fill label="Based in" field="location" value={profile.location} />
+              <Fill label="Education" field="education" value={profile.education} />
+              <Fill label="Availability" field="availability" value={profile.availability} />
+            </dl>
+          </div>
         </div>
+        <div className="about-portrait" data-anchor="portrait">
+          <img src={asset('portrait.webp')} width={1024} height={1024} alt="Portrait of Jed Tipudan, with short dark hair and a light blue shirt" loading="lazy" />
+        </div>
+      </div>
+      <div className="about-grid">
         <figure>
           <IdentityPanel />
           <figcaption>Drag the line. Left is what people see, right is what I write.</figcaption>
         </figure>
+        <dl className="principles">
+          {profile.principles.map((p) => <div key={p.title}><dt>{p.title}</dt><dd>{p.body}</dd></div>)}
+        </dl>
       </div>
-      <dl className="principles">
-        {profile.principles.map((p) => <div key={p.title}><dt>{p.title}</dt><dd>{p.body}</dd></div>)}
-      </dl>
     </section>
   );
 }

@@ -16,6 +16,7 @@ import { Journey } from './sections/Journey';
 import { Playground } from './sections/Playground';
 import { Projects } from './sections/Projects';
 import { Skills } from './sections/Skills';
+import { Ticker } from './sections/Ticker';
 import { Threshold } from './sections/Threshold';
 
 const Stage = lazy(() => import('./three/Stage'));
@@ -68,11 +69,11 @@ function Pages() {
   return (
     <>
       <a href="#main" className="skip-link" onClick={(e) => { e.preventDefault(); document.querySelector<HTMLElement>('main')!.focus(); }}>Skip to content</a>
-      <Background covered={!home || labOpen} />
+      <Background covered={labOpen} />
       <Nav />
       {home ? (
         <main id="main" tabIndex={-1}>
-          <Hero /><Threshold /><About /><Skills /><Projects /><Playground onCover={setLabOpen} /><Journey /><Contact />
+          <Hero /><Threshold /><About /><Skills /><Ticker /><Projects /><Playground onCover={setLabOpen} /><Journey /><Contact />
         </main>
       ) : slug ? <ProjectPage slug={slug} /> : <NotFound />}
       <footer className="footer wrap">

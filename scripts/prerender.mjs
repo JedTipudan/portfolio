@@ -34,7 +34,7 @@ for (const p of pages) {
     site ? `<meta property="og:url" content="${url}" />` : '',
     `<meta property="og:image" content="${image}" />`,
     '<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />',
-    `<meta property="og:image:alt" content="${esc(profile.name)}, written as a chrome sculpture" />`,
+    `<meta property="og:image:alt" content="${esc(profile.name)}, half photo and half light engraving, beside his name as a chrome sculpture" />`,
     '<meta name="twitter:card" content="summary_large_image" />',
     p.path === '/' ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: profile.name, jobTitle: profile.roles[0], url: site || undefined, sameAs: socials.map((s) => s.url) })}</script>` : '',
   ].filter(Boolean).join('\n    ');

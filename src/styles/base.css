@@ -59,7 +59,6 @@ p { text-wrap: pretty; }
 .stage { position: fixed !important; inset: 0; z-index: 0; height: 100lvh !important; pointer-events: none; opacity: 0; transition: opacity 0.5s; }
 .has-3d .stage { opacity: 1; }
 html.flat body { background: radial-gradient(90% 70% at 50% 0, #0c1a2e, transparent), var(--obsidian); }
-[data-page='inner'] .stage { visibility: hidden; }
 
 /* Buttons */
 .magnetic { display: inline-block; transition: translate 0.45s var(--out); }

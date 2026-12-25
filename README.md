@@ -59,7 +59,7 @@ src/
   data/        content you edit
   sections/    the parts of the home page
   pages/       project page, 404
-  three/       main 3D stage: sculpture, particles, shaders
+  three/       main 3D stage: sculpture, portrait, emblems, particles, shaders
   lab/         the playground experiments
   lib/         router, shared scene state, the signature curve, form rules
 scripts/       prerender step and tests
@@ -67,8 +67,10 @@ scripts/       prerender step and tests
 
 - React, TypeScript, Vite, Three.js with React Three Fiber. Page transitions use the browser's View Transitions API.
 - `src/lib/script.ts` holds the signature. The sculpture, logo and drawn fallback all come from that one curve. `public/favicon.svg` is a saved copy.
-- There are no 3D model or texture files. Every surface is computed in a shader.
+- `public/models/bust.glb` is the portrait: a relief sculpted in Blender from the depth of `public/portrait.webp`. The two must match, so a new photo needs a new relief.
+- `public/models/props.glb` holds one emblem per project, also made in Blender. Each object is named after the project's `slug`, with two materials: `chrome`, and `core` for the parts that glow. A project without an emblem still works.
+- All metal, light and engraving is computed in shaders, so there are no texture downloads apart from the photo.
 
 **Performance:** text and links load first, then 3D once the browser is idle. Phones get fewer particles and no post-processing. If frames run slow, quality steps down by itself, and rendering stops when the scene is covered.
 
-**Accessibility:** keyboard navigation, quick jump with Ctrl K, visible focus, a skip link, and reduced motion, which swaps animation for still frames. Without WebGL the signature is drawn as an SVG and everything else keeps working.
+**Accessibility:** keyboard navigation, quick jump with Ctrl K, visible focus, a skip link, and reduced motion, which swaps animation for still frames. Without WebGL the signature is drawn as an SVG, the portrait is the plain photo, and everything else keeps working.

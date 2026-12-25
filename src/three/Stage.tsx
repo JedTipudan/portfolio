@@ -3,7 +3,9 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Bloom, ChromaticAberration, EffectComposer } from '@react-three/postprocessing';
 import { Vector2 } from 'three';
 import { scene } from '../lib/scene';
+import { ProjectEmblem } from './Emblems';
 import { Particles } from './Particles';
+import { Portrait } from './Portrait';
 import { Sculpture } from './Sculpture';
 import type { StageProps } from './stage-utils';
 
@@ -56,6 +58,8 @@ export default function Stage({ still, lite, paused, onReady }: StageProps & { p
     >
       <Sculpture still={still} lite={lite} />
       <Particles still={still} lite={lite} />
+      <Portrait still={still} lite={lite} />
+      <ProjectEmblem still={still} lite={lite} />
       {!lite && step < 2 && (
         <EffectComposer multisampling={4}>
           <Bloom mipmapBlur intensity={0.7} luminanceThreshold={0.72} luminanceSmoothing={0.3} radius={0.72} />

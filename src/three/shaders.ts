@@ -29,11 +29,8 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 
-export const chromeFrag = /* glsl */ `
-${PALETTE}${PANE}
-uniform float uTime; uniform float uPulse;
-varying vec3 vP; varying vec3 vN; varying vec3 vView; varying float vU;
-
+/** Needs uTime declared first. */
+const STUDIO = /* glsl */ `
 // A small studio, written as math: two softboxes and two coloured flags. No textures to download.
 vec3 studio(vec3 d) {
   float warp = 0.10 * sin(d.x * 3.2 + uTime * 0.22) + 0.06 * sin(d.z * 5.0 - uTime * 0.17);
@@ -48,6 +45,14 @@ vec3 studio(vec3 d) {
   c += VIOLET * 1.5 * pow(max(dot(d, normalize(vec3(0.85, -0.45, 0.2))), 0.0), 3.5);
   return c;
 }
+
+`;
+
+export const chromeFrag = /* glsl */ `
+${PALETTE}${PANE}
+uniform float uTime; uniform float uPulse;
+${STUDIO}
+varying vec3 vP; varying vec3 vN; varying vec3 vView; varying float vU;
 
 void main() {
   float d = pane(vP);
@@ -174,5 +179,124 @@ void main() {
   c += (VIOLET * 0.020 * right + mix(CYAN, VIOLET, 0.35) * 0.024 * left) * haze * uBeam * smoothstep(-0.2, 0.4, p.y);
   c += (hash(gl_FragCoord.xy + fract(uTime)) - 0.5) * 0.0011;
   gl_FragColor = vec4(max(c, 0.0), 1.0);
+  #include <colorspace_fragment>
+}`;
+
+/** Portrait: a relief sculpted from one photo. */
+export const portraitVert = /* glsl */ `
+uniform mat4 uSway;
+varying vec3 vP; varying vec3 vN; varying vec3 vView; varying vec2 vUv;
+void main() {
+  vUv = uv;
+  vec4 p = uSway * vec4(position, 1.0);
+  vP = p.xyz;
+  vN = normalize(mat3(modelMatrix) * mat3(uSway) * normal);
+  vec4 w = modelMatrix * p;
+  vView = normalize(w.xyz - cameraPosition);
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+
+export const portraitFrag = /* glsl */ `
+${PALETTE}${PANE}
+uniform sampler2D uMap; uniform float uTime; uniform float uShow; uniform vec2 uLight;
+varying vec3 vP; varying vec3 vN; varying vec3 vView; varying vec2 vUv;
+void main() {
+  vec4 t = texture2D(uMap, vUv);
+  if (t.a < 0.03) discard;
+  float d = pane(vP), edge = smoothstep(0.010, 0.0, abs(d));
+  vec3 n = normalize(vN), v = normalize(vView);
+  float rim = pow(1.0 - abs(dot(n, v)), 2.6);
+  vec3 col; float a = t.a * t.a; // squared: soft edges look soft in linear light
+  if (!gl_FrontFacing) {
+    col = mix(VIOLET * 0.25, CYAN * 0.9, smoothstep(-0.25, 0.0, d)); a *= step(d, 0.0);
+  } else if (d < 0.0) {
+    // The photo itself, lit a little by the pointer and by the room's two colours.
+    float key = max(dot(n, normalize(vec3(uLight * 0.9, 0.75))), 0.0);
+    col = t.rgb * (0.70 + 0.46 * key);
+    col += rim * mix(VIOLET, CYAN * 0.7, smoothstep(0.25, -0.25, n.x)) * (0.06 + t.rgb * 0.5);
+    col = min(col, vec3(0.7));
+  } else {
+    // Engraving: rings of light that follow the relief and swell where the photo is bright.
+    float lum = pow(clamp(dot(t.rgb, vec3(0.3, 0.59, 0.11)) * 1.9, 0.0, 1.0), 0.62);
+    float f = vP.y * 78.0 + vP.z * 46.0 - uTime * 0.35;
+    float w = max(fwidth(f), 1e-4), saw = abs(fract(f) - 0.5) * 2.0;
+    float line = smoothstep(1.0 - lum * 0.92 - w * 1.6, 1.0 - lum * 0.92 + w * 0.4, saw);
+    col = mix(vec3(0.004, 0.006, 0.016), mix(VIOLET * 1.1, ICE, lum), line * (0.35 + lum * 0.65)) + rim * CYAN * 0.35;
+    a *= 0.94;
+  }
+  col += CYAN * 3.2 * edge;
+  gl_FragColor = vec4(col, a * uShow);
+  #include <colorspace_fragment>
+}`;
+
+export const dustVert = /* glsl */ `
+uniform mat4 uSway; uniform sampler2D uMap; uniform float uForm; uniform float uSize; uniform float uTime;
+attribute vec4 aSeed;
+varying vec3 vC; varying float vA;
+void main() {
+  vec4 t = texture2D(uMap, uv);
+  float k = clamp(uForm * 1.7 - aSeed.w * 0.7, 0.0, 1.0); k = 1.0 - pow(1.0 - k, 3.0);
+  vec3 far = (aSeed.xyz - 0.5) * vec3(3.4, 2.4, 2.4);
+  float turn = (1.0 - k) * 2.4; far.xz = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * far.xz;
+  vec3 p = mix(far, (uSway * vec4(position, 1.0)).xyz, k);
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  vC = mix(CY, t.rgb * 1.5 + 0.02, k); vA = t.a * smoothstep(0.0, 0.12, uForm);
+  gl_PointSize = uSize * (0.6 + aSeed.w * 0.7) / -mv.z;
+  gl_Position = projectionMatrix * mv;
+}`.replace('CY', 'vec3(0.0, 0.783, 1.0)');
+
+export const dustFrag = /* glsl */ `
+uniform float uFade; varying vec3 vC; varying float vA;
+void main() {
+  float a = smoothstep(0.5, 0.2, length(gl_PointCoord - 0.5));
+  gl_FragColor = vec4(vC, a * vA * uFade);
+  #include <colorspace_fragment>
+}`;
+
+/** Project emblems: the same chrome, the same pane, in their own space. */
+export const emblemVert = /* glsl */ `
+varying vec3 vP; varying vec3 vN; varying vec3 vView;
+uniform mat4 uTurn;
+void main() {
+  vec4 p = uTurn * vec4(position, 1.0);
+  vP = p.xyz;
+  vN = normalize(mat3(modelMatrix) * mat3(uTurn) * normal);
+  vec4 w = modelMatrix * p;
+  vView = normalize(w.xyz - cameraPosition);
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+
+export const emblemFrag = /* glsl */ `
+${PALETTE}${PANE}
+uniform float uTime; uniform float uCore;
+varying vec3 vP; varying vec3 vN; varying vec3 vView;
+${STUDIO}
+void main() {
+  float d = pane(vP);
+  if (d > 0.0) discard;
+  vec3 n = normalize(vN), v = normalize(vView);
+  if (!gl_FrontFacing) n = -n;
+  vec3 r = reflect(v, n);
+  float f = pow(1.0 - max(dot(-v, n), 0.0), 4.0);
+  vec3 col = vec3(studio(normalize(r + n * 0.03)).r, studio(r).g, studio(normalize(r - n * 0.04)).b) * (0.85 + 0.5 * f) + ICE * f * 0.10;
+  col = min(col, vec3(1.0));
+  float glow = 0.6 + 0.4 * max(dot(-v, n), 0.0);
+  col = mix(col, CYAN * 1.25 * glow + SOFT * 0.12, uCore);
+  col += CYAN * 4.0 * smoothstep(0.03, 0.0, -d);
+  gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+export const edgeVert = /* glsl */ `
+uniform mat4 uTurn; varying vec3 vP;
+void main() { vec4 p = uTurn * vec4(position, 1.0); vP = p.xyz; gl_Position = projectionMatrix * modelViewMatrix * p; }`;
+
+export const edgeFrag = /* glsl */ `
+${PALETTE}${PANE}
+varying vec3 vP;
+void main() {
+  float d = pane(vP);
+  if (d < 0.0) discard;
+  gl_FragColor = vec4(mix(ICE, VIOLET * 1.6, smoothstep(0.0, 1.8, d)), 0.7);
   #include <colorspace_fragment>
 }`;

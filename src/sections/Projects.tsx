@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { projects, type Project } from '../data/projects';
 import { useInView } from '../lib/hooks';
+import { scene } from '../lib/scene';
 import { asset, Link } from '../lib/router';
 import { Shot } from '../components/Shot';
 
@@ -20,6 +21,7 @@ export const Cover = ({ project, eager, sizes }: { project: Project; eager?: boo
 export function Projects() {
   const [[now, before], set] = useState([0, 0]);
   const show = (i: number) => set(([n]) => (n === i ? [n, n] : [i, n]));
+  useEffect(() => { scene.project = projects[now].slug; scene.invalidate(); }, [now]);
   const root = useRef<HTMLElement>(null), near = useInView(root, { rootMargin: '40%' });
 
   // Have the covers ready before the first hover, so the wipe never reveals an empty frame.
@@ -30,8 +32,11 @@ export function Projects() {
   return (
     <section id="projects" className="projects wrap" data-anchor="projects" ref={root}>
       <div className="projects-head">
-        <h2>My digital creations</h2>
-        <p>Every screen here is from the real thing. Apps are shown with sample data.</p>
+        <div>
+          <h2>My digital creations</h2>
+          <p>Every screen here is from the real thing. Apps are shown with sample data.</p>
+        </div>
+        <div className="emblem" data-anchor="emblem" aria-hidden="true" />
       </div>
       <div className="projects-grid">
         <ul className="project-list">

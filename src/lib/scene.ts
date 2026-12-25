@@ -8,6 +8,8 @@ export const scene = {
   /** Pointer in -1..1, y up. `moved` stays false until the visitor actually moves. */
   px: 0, py: 0, moved: false,
   skill: 'window' as Formation,
+  /** Slug of the project whose emblem is on show. */
+  project: 'kalawguide',
   /** 0..1: how much of the contact form is ready. Drives "make it real". */
   form: 0,
   /** Set to skip the opening; the stage sets `introDone` when it finishes. */

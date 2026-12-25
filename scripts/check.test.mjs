@@ -16,6 +16,10 @@ test('every project screenshot exists in both sizes', () => {
     assert.ok(existsSync(`public/shots/${s.file}${end}.webp`), `Missing public/shots/${s.file}${end}.webp for ${p.name}`);
 });
 
+test('the portrait and the 3D files are in place', () => {
+  for (const f of ['portrait.webp', 'models/bust.glb', 'models/props.glb', 'og.jpg']) assert.ok(existsSync(`public/${f}`), `Missing public/${f}`);
+});
+
 test('project addresses are unique and the journey only points to real projects', () => {
   const slugs = projects.map((p) => p.slug);
   assert.equal(new Set(slugs).size, slugs.length);
