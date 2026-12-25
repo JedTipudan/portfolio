@@ -15,6 +15,13 @@ export const scene = {
   /** Set to skip the opening; the stage sets `introDone` when it finishes. */
   skipIntro: false,
   introDone: false,
+  /** The opening: his face forms in the middle of the screen, turns real, then takes its place. */
+  opening: false,
+  /** Seconds into the intro. */
+  intro: 0,
+  /** Asks the stage to run the intro again. */
+  replay: false,
+  portrait: 'wait' as 'wait' | 'ready' | 'none',
   /** Asks a demand-driven canvas for one more frame (reduced motion). */
   invalidate: () => {},
 };
@@ -22,6 +29,8 @@ export const scene = {
 export function onIntroDone() {
   if (scene.introDone) return;
   scene.introDone = true;
+  scene.opening = false;
   document.documentElement.classList.add('intro-done');
   dispatchEvent(new Event('intro-done'));
 }
+if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__scene = scene;

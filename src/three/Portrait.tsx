@@ -6,9 +6,11 @@ import { scene } from '../lib/scene';
 import { emblemMaterials, useEmblems } from './Emblems';
 import { loadPortrait } from './models';
 import { dustFrag, dustVert, paneFrag, paneVert, portraitFrag, portraitVert } from './shaders';
+import { OPENING } from './Sculpture';
 import { anchorRect, type StageProps } from './stage-utils';
 
 const YAW = 0.5, PANE = new THREE.Vector2(0.5, 1.06);
+const ease = (t: number) => t * t * (3 - 2 * t);
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 const seen = (r: DOMRect | null) => !!r && r.width > 0 && r.bottom > 0 && r.top < innerHeight;
 
@@ -20,13 +22,13 @@ export function Portrait(props: StageProps) {
   useEffect(() => {
     let alive = true;
     // If it can't load, the page keeps showing the plain photo.
-    loadPortrait().then((d) => { if (alive) { set(d); document.documentElement.classList.add('has-portrait'); invalidate(); } }, () => {});
+    loadPortrait().then((d) => { if (alive) { set(d); scene.portrait = 'ready'; document.documentElement.classList.add('has-portrait'); invalidate(); } }, () => { scene.portrait = 'none'; });
     return () => { alive = false; document.documentElement.classList.remove('has-portrait'); };
   }, [invalidate]);
   return data && <Head {...props} {...data} />;
 }
 
-function Head({ still, lite, geometry, map }: StageProps & Loaded) {
+function Head({ still, calm, lite, geometry, map }: StageProps & Loaded) {
   const { viewport, size, gl } = useThree();
   const root = useRef<THREE.Group>(null!), pane = useRef<THREE.Mesh>(null!), orbit = useRef<THREE.Group>(null!);
   const s = useRef({ time: 0, form: 0, where: '', cut: -0.7, yaw: 0, pitch: 0, euler: new THREE.Euler() });
@@ -52,17 +54,25 @@ function Head({ still, lite, geometry, map }: StageProps & Loaded) {
   useFrame((_, delta) => {
     const v = s.current, dt = Math.min(delta, 0.05), k = (rate: number) => (still ? 1 : 1 - Math.exp(-rate * dt));
     const hero = anchorRect('portrait-hero'), about = anchorRect('portrait');
-    const where = seen(hero) && (scene.introDone || still) ? 'hero' : seen(about) ? 'about' : '';
-    const box = where === 'hero' ? hero! : about!;
+    const where = scene.opening || (seen(hero) && (scene.introDone || still)) ? 'hero' : seen(about) ? 'about' : '';
     root.current.visible = !!where;
     if (where !== v.where) { v.where = where; v.form = still ? 1 : 0; v.cut = -0.75; }
     if (!where) return;
 
     if (!still) v.time += dt;
-    v.form = Math.min(1, v.form + dt / 2.1);
+    v.form = Math.min(1, v.form + dt / (scene.opening ? 2.3 : 2.1));
     const t = v.time, px = viewport.height / innerHeight;
-    const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
-    const unit = Math.min(box.width, box.height) * (where === 'hero' ? 1.04 : 1);
+    // Phones have no place for the portrait up here, so there it opens the show and scatters.
+    const box = where === 'about' ? about! : hero && hero.width > 0 ? hero : null;
+    let cx = innerWidth / 2, cy = innerHeight * 0.54, unit = Math.min(innerWidth * 1.15, innerHeight * 0.92), form = v.form;
+    const go = scene.opening ? ease(clamp01((scene.intro - OPENING + 0.25) / 1.5)) : 1;
+    if (box) {
+      cx += (box.left + box.width / 2 - cx) * go;
+      cy += (box.top + box.height / 2 - cy) * go;
+      unit += (Math.min(box.width, box.height) * (where === 'hero' ? 1.04 : 1) - unit) * go;
+      // Scrolling away blows the face apart; scrolling back gathers it.
+      if (where === 'hero' && go === 1 && !calm) form = Math.min(form, 1 - clamp01((scrollY / innerHeight - 0.12) / 0.6) * 0.95);
+    } else form = Math.min(form, 1 - go);
 
     // Where the pointer is, measured from the face.
     const mx = ((scene.px + 1) / 2) * innerWidth, my = ((1 - scene.py) / 2) * innerHeight;
@@ -75,11 +85,12 @@ function Head({ still, lite, geometry, map }: StageProps & Loaded) {
     v.euler.set(v.pitch, v.yaw + facing, Math.sin(t * 0.27) * 0.012);
     u.uSway.value.makeRotationFromEuler(v.euler);
 
-    const settled = clamp01((v.form - 0.72) / 0.28);
+    const settled = clamp01((form - 0.72) / 0.28);
     const goal = settled < 0.6 ? -0.75 : over ? THREE.MathUtils.clamp(dx, -0.52, 0.6) : still ? 0.16 : 0.2 + Math.sin(t * 0.55) * 0.2;
-    v.cut += (goal - v.cut) * k(over ? 7 : 2.4);
+    if (scene.opening && scene.intro < OPENING) v.cut = -0.6 + 1.25 * ease(clamp01((scene.intro - 2.15) / 1.05));
+    else v.cut += (goal - v.cut) * k(over ? 7 : 2.4);
 
-    u.uTime.value = t; u.uForm.value = v.form; u.uShow.value = settled; u.uFade.value = 1 - settled * 0.94;
+    u.uTime.value = t; u.uForm.value = form; u.uShow.value = settled; u.uFade.value = 1 - settled * 0.94;
     u.uPlane.value = v.cut;
     u.uLight.value.set(THREE.MathUtils.clamp(dx, -1.4, 1.4) * look - 0.3 * (1 - look), THREE.MathUtils.clamp(-dy, -1, 1) * look + 0.4 * (1 - look));
     u.uSize.value = size.height * gl.getPixelRatio() * 0.0125 * ((unit * px) / 3);
@@ -89,7 +100,7 @@ function Head({ still, lite, geometry, map }: StageProps & Loaded) {
     pane.current.position.x = v.cut;
     paneMat.uniforms.uAlpha.value = settled * (lite ? 0.45 : 0.6);
     orbit.current.visible = where === 'about';
-    orbit.current.userData.t = t; orbit.current.userData.in = settled; orbit.current.userData.wide = clamp01((box.width / box.height - 0.8) / 0.4);
+    orbit.current.userData.t = t; orbit.current.userData.in = settled; orbit.current.userData.wide = box ? clamp01((box.width / box.height - 0.8) / 0.4) : 1;
   });
 
   return (

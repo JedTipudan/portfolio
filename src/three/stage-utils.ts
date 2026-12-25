@@ -1,6 +1,8 @@
 export type StageProps = {
-  /** Reduced motion: draw still frames only when something changes. */
+  /** Motion off: draw still frames only when something changes. */
   still: boolean;
+  /** Gentle motion in place: no opening, no camera moves. */
+  calm: boolean;
   /** Phones and small GPUs: fewer points, no post-processing. */
   lite: boolean;
 };

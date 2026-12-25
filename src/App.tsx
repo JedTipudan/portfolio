@@ -1,11 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Cursor } from './components/Cursor';
 import { Guard } from './components/Guard';
+import { MotionPrompt } from './components/MotionPrompt';
 import { Nav } from './components/Nav';
 import { profile } from './data/profile';
 import { projects } from './data/projects';
 import { onIntroDone, scene } from './lib/scene';
-import { useMedia, useReducedMotion } from './lib/hooks';
+import { useMedia } from './lib/hooks';
+import { useMotion } from './lib/motion';
 import { Router, useRouter } from './lib/router';
 import { NotFound } from './pages/NotFound';
 import { ProjectPage } from './pages/Project';
@@ -26,7 +28,7 @@ function canUseWebGL() {
 }
 
 function Background({ covered }: { covered: boolean }) {
-  const still = useReducedMotion(), small = useMedia('(max-width: 860px), (pointer: coarse)');
+  const motion = useMotion(), small = useMedia('(max-width: 860px), (pointer: coarse)');
   const [mode, setMode] = useState<'wait' | 'on' | 'off'>('wait');
 
   // Without 3D the drawn signature takes over ("flat"), and nothing else changes.
@@ -50,9 +52,9 @@ function Background({ covered }: { covered: boolean }) {
     return () => removeEventListener('pointermove', move);
   }, []);
 
-  const ready = useCallback(() => { document.documentElement.classList.add('has-3d'); if (still) onIntroDone(); }, [still]);
+  const ready = useCallback(() => { document.documentElement.classList.add('has-3d'); if (motion !== 'full') onIntroDone(); }, [motion]);
   if (mode !== 'on') return null;
-  return <Guard onFail={fail}><Suspense fallback={null}><Stage still={still} lite={small} paused={covered} onReady={ready} /></Suspense></Guard>;
+  return <Guard onFail={fail}><Suspense fallback={null}><Stage still={motion === 'off'} calm={motion !== 'full'} lite={small} paused={covered} onReady={ready} /></Suspense></Guard>;
 }
 
 function Pages() {
@@ -77,8 +79,9 @@ function Pages() {
         </main>
       ) : slug ? <ProjectPage slug={slug} /> : <NotFound />}
       <footer className="footer wrap">
-        <p>© {new Date().getFullYear()} Jed Tipudan. Every shape here is drawn in code.</p>
+        <p>© {new Date().getFullYear()} Jed Tipudan. Sculpted in Blender, moved by code.</p>
       </footer>
+      <MotionPrompt />
       <Cursor />
     </>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Heading } from '../components/Heading';
 import { projects, type Project } from '../data/projects';
 import { useInView } from '../lib/hooks';
 import { scene } from '../lib/scene';
@@ -33,12 +34,16 @@ export function Projects() {
     <section id="projects" className="projects wrap" data-anchor="projects" ref={root}>
       <div className="projects-head">
         <div>
-          <h2>My digital creations</h2>
+          <Heading>My digital creations</Heading>
           <p>Every screen here is from the real thing. Apps are shown with sample data.</p>
         </div>
         <div className="emblem" data-anchor="emblem" aria-hidden="true" />
       </div>
-      <div className="projects-grid">
+      <div className="projects-grid" onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty('--tx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+        e.currentTarget.style.setProperty('--ty', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+      }}>
         <ul className="project-list">
           {projects.map((p, i) => (
             <li key={p.slug} data-on={i === now || undefined}>

@@ -31,6 +31,29 @@ html:not(.intro-done) .hero .line-3 > span { font-stretch: 50%; }
   .hero-side .role { grid-column: 1 / -1; }
 }
 
+/* The title waits for the opening. If the 3D never comes, the last rule brings it in anyway. */
+html[data-motion='full']:not(.titles):not(.intro-done):not(.flat) .hero-copy { opacity: 0; }
+html[data-motion='full']:not(.titles):not(.intro-done):not(.has-3d) .hero-copy { animation: appear 0.4s 8s forwards; }
+html[data-ask] .hero { padding-bottom: 7rem; }
+@media (max-width: 760px) { html[data-ask] .hero { padding-bottom: 14rem; } }
+@keyframes appear { to { opacity: 1; } }
+html[data-motion='full'].titles .hero h1 .elastic { animation: wipe 0.9s cubic-bezier(0.7, 0, 0.2, 1) backwards; }
+html[data-motion='full'].titles .hero h1 .line-2 { animation-delay: 0.16s; }
+html[data-motion='full'].titles .hero h1 .line-3 { animation-delay: 0.32s; }
+html[data-motion='full'].titles .hero-side > * { animation: wipe 0.8s 0.55s cubic-bezier(0.7, 0, 0.2, 1) backwards; }
+
+/* Section titles: outline first, then the line passes */
+.pass { position: relative; display: grid; width: fit-content; }
+.pass > span { grid-area: 1 / 1; }
+.pass-wire { visibility: hidden; color: transparent; -webkit-text-stroke: 1.3px var(--ice); }
+.pass > i { position: absolute; top: -4%; bottom: -4%; left: 0; width: 2px; opacity: 0; background: var(--cyan); box-shadow: 0 0 26px 4px rgb(0 229 255 / 0.6); }
+.pass[data-pass='wait'] .pass-real { clip-path: inset(0 100% 0 0); }
+.pass[data-pass] .pass-wire { visibility: visible; }
+.pass[data-pass='go'] .pass-real { animation: wipe 1.15s cubic-bezier(0.7, 0, 0.2, 1); }
+.pass[data-pass='go'] .pass-wire { animation: unwire 1.15s cubic-bezier(0.7, 0, 0.2, 1) forwards; }
+.pass[data-pass='go'] > i { animation: wipe-line 1.15s cubic-bezier(0.7, 0, 0.2, 1); }
+@keyframes unwire { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
+
 /* Portrait: a photo by default, a sculpture once the 3D is ready */
 .hero-portrait { display: none; }
 .hero-portrait img { display: none; }
@@ -53,7 +76,7 @@ html:not(.intro-done) .hero .line-3 > span { font-stretch: 50%; }
 .threshold .real span:nth-child(2) { font-stretch: 150%; }
 .threshold-line { position: absolute; top: 0; bottom: 0; left: var(--at, 0%); width: 3px; margin-left: -1.5px; background: var(--cyan); box-shadow: 0 0 40px 6px rgb(0 229 255 / 0.55); opacity: 0; }
 .threshold[data-moving] .threshold-line { opacity: 1; }
-@media (prefers-reduced-motion: reduce) {
+html:is([data-motion='calm'], [data-motion='off']) {
   .threshold, .threshold-view { height: auto; position: static; }
   .threshold p { position: static; clip-path: none; min-height: 70svh; }
   .threshold-line { display: none; }
@@ -278,4 +301,9 @@ html:not(.intro-done) .hero .line-3 > span { font-stretch: 50%; }
 
   .gallery { grid-template-columns: minmax(0, 1fr); }
   .gallery .phone { justify-self: center; }
+}
+
+/* The preview leans toward the pointer, like a pane held in the hand. */
+@media (hover: hover) and (min-width: 901px) {
+  html[data-motion='full'] .project-frame { transform: perspective(1100px) rotateY(calc(var(--tx, 0) * 16deg)) rotateX(calc(var(--ty, 0) * -10deg)); transition: transform 0.5s var(--out); }
 }

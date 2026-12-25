@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
+import { useMotion } from '../lib/motion';
 
 /** A ring that trails the real cursor and names the action on things that open. */
 export function Cursor() {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDivElement>(null), full = useMotion() === 'full';
   useEffect(() => {
-    if (!matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+    if (!full || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     const el = ref.current!;
     let x = 0, y = 0, cx = 0, cy = 0, raf = 0;
     const tick = () => {
@@ -27,6 +28,6 @@ export function Cursor() {
     addEventListener('scroll', scrolled, { passive: true });
     document.addEventListener('pointerleave', hide);
     return () => { removeEventListener('scroll', scrolled); cancelAnimationFrame(raf); removeEventListener('pointermove', move); document.removeEventListener('pointerleave', hide); };
-  }, []);
+  }, [full]);
   return <div className="cursor" ref={ref} aria-hidden="true"><span /></div>;
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useRouter } from '../lib/router';
+import { playOpening, setMotion, useMotion } from '../lib/motion';
 import { setSound } from '../lib/sound';
 import { QuickJump } from './QuickJump';
 import { Icon, Mark } from './ui';
@@ -27,7 +28,7 @@ export function Nav() {
   const { path } = useRouter();
   const active = useActive(path);
   const menu = useRef<HTMLDialogElement>(null);
-  const [sound, set] = useState(false);
+  const [sound, set] = useState(false), full = useMotion() === 'full';
   const toggle = () => { setSound(!sound); set(!sound); };
 
   const links = (onClick?: () => void) => SECTIONS.map(([id, label]) => (
@@ -43,6 +44,9 @@ export function Nav() {
       <QuickJump sections={SECTIONS} />
       <button type="button" className="nav-button" onClick={toggle} aria-pressed={sound} aria-label="Ambient sound">
         <Icon name={sound ? 'sound' : 'mute'} />
+      </button>
+      <button type="button" className="nav-button" onClick={() => (full ? setMotion('off') : playOpening())} aria-pressed={full} aria-label="Motion" title={full ? 'Stop the motion' : 'Play with full motion'}>
+        <Icon name={full ? 'pause' : 'play'} />
       </button>
       <button type="button" className="nav-button nav-open" onClick={() => menu.current!.showModal()}>Menu</button>
       <dialog ref={menu} className="menu" aria-label="Menu" onClick={(e) => e.target === menu.current && menu.current!.close()}>

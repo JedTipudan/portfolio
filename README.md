@@ -73,4 +73,4 @@ scripts/       prerender step and tests
 
 **Performance:** text and links load first, then 3D once the browser is idle. Phones get fewer particles and no post-processing. If frames run slow, quality steps down by itself, and rendering stops when the scene is covered.
 
-**Accessibility:** keyboard navigation, quick jump with Ctrl K, visible focus, a skip link, and reduced motion, which swaps animation for still frames. Without WebGL the signature is drawn as an SVG, the portrait is the plain photo, and everything else keeps working.
+**Accessibility:** keyboard navigation, quick jump with Ctrl K, visible focus, a skip link, and a motion switch in the navigation. Visitors whose device asks for less motion start in a quiet version with an offer to play everything; the choice is remembered (`src/lib/motion.ts`). Without WebGL the signature is drawn as an SVG, the portrait is the plain photo, and everything else keeps working.

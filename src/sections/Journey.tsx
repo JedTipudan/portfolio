@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { journey } from '../data/journey';
+import { Heading } from '../components/Heading';
 import { projects } from '../data/projects';
 import { Link } from '../lib/router';
 
@@ -22,7 +23,7 @@ export function Journey() {
   return (
     <section id="journey" className="journey wrap" data-anchor="journey-section">
       <div className="journey-shape" data-anchor="journey" aria-hidden="true" />
-      <h2>How I got here, one commit at a time</h2>
+      <Heading>How I got here, one commit at a time</Heading>
       <ol ref={list}>
         {journey.map((s) => {
           const p = projects.find((x) => x.slug === s.project);

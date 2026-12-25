@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { profile } from '../data/profile';
+import { useMotion } from '../lib/motion';
 import { scene } from '../lib/scene';
 import { asset, scrollToId } from '../lib/router';
 import { Elastic, LinkButton, Mark } from '../components/ui';
@@ -8,22 +9,23 @@ const LINES = ['BUILDING DIGITAL', 'EXPERIENCES', 'BEYOND LIMITS.'];
 
 /** The current role is wiped in by the same line that runs the rest of the site. */
 function Role() {
-  const [i, setI] = useState(0);
+  const [i, setI] = useState(0), full = useMotion() === 'full';
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!full) return;
     const id = setInterval(() => { if (!document.hidden && scrollY < innerHeight) setI((n) => (n + 1) % profile.roles.length); }, 2800);
     return () => clearInterval(id);
-  }, []);
+  }, [full]);
   return <p className="role" aria-hidden="true"><span key={i} className="reveal">{profile.roles[i]}</span><span className="wipe-line" key={`l${i}`} /></p>;
 }
 
 export function Hero() {
   const [intro, setIntro] = useState(true);
   useEffect(() => {
-    if (scene.introDone) { setIntro(false); return; }
-    const done = () => setIntro(false);
+    if (scene.introDone) setIntro(false);
+    const done = () => setIntro(false), again = () => setIntro(true);
     addEventListener('intro-done', done);
-    return () => removeEventListener('intro-done', done);
+    addEventListener('intro-start', again);
+    return () => { removeEventListener('intro-done', done); removeEventListener('intro-start', again); };
   }, []);
 
   return (

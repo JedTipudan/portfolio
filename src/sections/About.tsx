@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { Heading } from '../components/Heading';
 import { profile, socials } from '../data/profile';
 import { Fill } from '../components/ui';
 import { asset } from '../lib/router';
@@ -45,7 +46,7 @@ export function About() {
     <section id="about" className="about wrap">
       <div className="about-head">
         <div>
-          <h2>Not just writing code. Creating possibilities.</h2>
+          <Heading>Not just writing code. Creating possibilities.</Heading>
           <div className="about-text">
             {profile.about.map((p) => <p key={p}>{p}</p>)}
             <dl className="facts">

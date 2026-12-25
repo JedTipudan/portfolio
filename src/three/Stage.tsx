@@ -25,7 +25,7 @@ function Watchdog({ onSlow }: { onSlow: () => void }) {
   return null;
 }
 
-/** Reduced motion renders on demand: redraw when the page scrolls or resizes. */
+/** With motion off the stage renders on demand: redraw when the page scrolls or resizes. */
 function OnDemand() {
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
@@ -38,7 +38,7 @@ function OnDemand() {
   return null;
 }
 
-export default function Stage({ still, lite, paused, onReady }: StageProps & { paused: boolean; onReady: () => void }) {
+export default function Stage({ still, calm, lite, paused, onReady }: StageProps & { paused: boolean; onReady: () => void }) {
   // 0 full, 1 sharper cuts to resolution, 2 no post-processing
   const [step, setStep] = useState(0);
   const max = lite ? 1.5 : 1.75;
@@ -56,10 +56,10 @@ export default function Stage({ still, lite, paused, onReady }: StageProps & { p
         requestAnimationFrame(onReady);
       }}
     >
-      <Sculpture still={still} lite={lite} />
-      <Particles still={still} lite={lite} />
-      <Portrait still={still} lite={lite} />
-      <ProjectEmblem still={still} lite={lite} />
+      <Sculpture still={still} calm={calm} lite={lite} />
+      <Particles still={still} calm={calm} lite={lite} />
+      <Portrait still={still} calm={calm} lite={lite} />
+      <ProjectEmblem still={still} calm={calm} lite={lite} />
       {!lite && step < 2 && (
         <EffectComposer multisampling={4}>
           <Bloom mipmapBlur intensity={0.7} luminanceThreshold={0.72} luminanceSmoothing={0.3} radius={0.72} />

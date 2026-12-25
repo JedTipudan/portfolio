@@ -9,8 +9,6 @@ export function useMedia(query: string) {
   );
 }
 
-export const useReducedMotion = () => useMedia('(prefers-reduced-motion: reduce)');
-
 export function useInView(ref: RefObject<Element | null>, options?: IntersectionObserverInit) {
   const [seen, setSeen] = useState(false);
   const margin = options?.rootMargin, threshold = options?.threshold as number | undefined;

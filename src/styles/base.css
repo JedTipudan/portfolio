@@ -151,6 +151,13 @@ html.flat body { background: radial-gradient(90% 70% at 50% 0, #0c1a2e, transpar
 ::view-transition-new(root) { animation: wipe 0.75s cubic-bezier(0.7, 0, 0.2, 1); }
 ::view-transition-group(project-shot) { animation-duration: 0.75s; animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after, ::view-transition-group(*), ::view-transition-new(*), ::view-transition-old(*) { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+/* Quiet: set by the visitor, or by a device that asks for less motion. */
+html:is([data-motion='calm'], [data-motion='off']) {
+  &::view-transition-group(*), &::view-transition-new(*), &::view-transition-old(*), & *, & *::before, & *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+.motion-ask { position: fixed; z-index: 30; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: center; gap: 1rem 1.8rem; width: max-content; max-width: calc(100% - 2 * var(--gutter)); padding: 1rem 1.1rem 1rem 1.4rem; border: 1px solid var(--cyan); border-radius: var(--radius); background: var(--navy); box-shadow: 0 0 60px rgb(0 229 255 / 0.22); }
+.motion-ask p { line-height: 1.4; }
+.motion-ask strong { display: block; }
+.motion-ask .actions { flex: none; }
+@media (max-width: 760px) { .motion-ask { flex-direction: column; align-items: stretch; width: auto; left: var(--gutter); right: var(--gutter); translate: none; } }

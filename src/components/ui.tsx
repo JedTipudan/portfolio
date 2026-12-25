@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ComponentProps, type PointerEvent, type ReactNode } from 'react';
 import { DOT, SCRIPT_PATH, VIEWBOX } from '../lib/script';
+import { useMotion } from '../lib/motion';
 import { Link } from '../lib/router';
 
 /** The signature as flat vector art. */
@@ -25,6 +26,8 @@ const PATHS = {
   copy: 'M9 9h10v11H9zM5 15V4h10',
   check: 'm5 12.5 4.5 4.5L19 7.5',
   sound: 'M4 10v4h3.5L12 18V6L7.5 10zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11',
+  play: 'M7 5v14l12-7z',
+  pause: 'M8 5v14M16 5v14',
   mute: 'M4 10v4h3.5L12 18V6L7.5 10zM16 9.5l5 5M21 9.5l-5 5',
 };
 export function Icon({ name }: { name: keyof typeof PATHS }) {
@@ -74,9 +77,9 @@ export function Fill({ value, field, label }: { value: string; field: string; la
  * exactly that much space, so a line never changes length.
  */
 export function Elastic({ text, className, base = 100, amount = 70, live = true }: { text: string; className?: string; base?: number; amount?: number; live?: boolean }) {
-  const ref = useRef<HTMLSpanElement>(null);
+  const ref = useRef<HTMLSpanElement>(null), full = useMotion() === 'full';
   useEffect(() => {
-    if (!live || !matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
+    if (!live || !full || !matchMedia('(hover: hover)').matches) return;
     const el = ref.current!;
     const letters = [...el.children] as HTMLElement[];
     const now = letters.map(() => 0);
@@ -100,7 +103,7 @@ export function Elastic({ text, className, base = 100, amount = 70, live = true 
     addEventListener('pointermove', move, { passive: true });
     document.addEventListener('pointerleave', leave);
     return () => { cancelAnimationFrame(raf); removeEventListener('pointermove', move); document.removeEventListener('pointerleave', leave); };
-  }, [text, amount, live]);
+  }, [text, amount, live, full]);
 
   return (
     <span className={`elastic ${className ?? ''}`} ref={ref} style={{ '--base': base } as React.CSSProperties}>

@@ -75,7 +75,7 @@ export function Particles({ still, lite }: StageProps) {
     u.uT.value = s.t;
     if (!still) u.uTime.value += dt;
     u.uDrift.value += ((s.name === 'dust' ? 1 : s.name === 'terrain' ? 0.25 : 0) - u.uDrift.value) * k(3);
-    u.uAlpha.value += (want.alpha * (scene.introDone || still ? 1 : 0.35) - u.uAlpha.value) * k(2.5);
+    u.uAlpha.value += (want.alpha * (scene.introDone || still ? 1 : 0.6) - u.uAlpha.value) * k(2.5);
     u.uSize.value = (lite ? 0.17 : 0.13) * size.height * gl.getPixelRatio() * 0.62 * (FREE.includes(s.name) ? 0.44 : 0.55);
     u.uAspect.value = viewport.aspect;
     if (scene.moved) u.uPointer.value.set(scene.px, scene.py);

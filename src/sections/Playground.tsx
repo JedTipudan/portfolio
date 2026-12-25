@@ -1,7 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Guard } from '../components/Guard';
 import { Elastic } from '../components/ui';
-import { useInView, useMedia, useReducedMotion } from '../lib/hooks';
+import { useInView, useMedia } from '../lib/hooks';
+import { useMotion } from '../lib/motion';
+import { Heading } from '../components/Heading';
 
 const Lab = lazy(() => import('../lab/Lab'));
 
@@ -19,7 +21,7 @@ export function Playground({ onCover }: { onCover: (covered: boolean) => void })
   const [id, setId] = useState<Experiment>('swarm');
   const [amount, setAmount] = useState(0.5);
   const [word, setWord] = useState('BEYOND');
-  const still = useReducedMotion(), lite = useMedia('(max-width: 860px), (pointer: coarse)');
+  const still = useMotion() === 'off', lite = useMedia('(max-width: 860px), (pointer: coarse)');
   const now = EXPERIMENTS.find((e) => e.id === id)!;
 
   // While the lab fills the screen, the main scene behind it can rest.
@@ -44,7 +46,7 @@ export function Playground({ onCover }: { onCover: (covered: boolean) => void })
           )}
       </div>
       <div className="lab-ui wrap">
-        <h2>The lab</h2>
+        <Heading>The lab</Heading>
         <div className="lab-controls">
           <p role="status">{now.hint}</p>
           {now.slider && (

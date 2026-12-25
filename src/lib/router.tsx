@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
+import { motion } from './motion';
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 /** Preview builds run inside a frame that has no URLs of its own. */
@@ -9,7 +10,7 @@ const Path = createContext<{ path: string; go: (to: string) => void }>({ path: '
 export const useRouter = () => useContext(Path);
 
 const strip = (p: string) => (p.startsWith(BASE) ? p.slice(BASE.length) : p).replace(/\/+$/, '') || '/';
-const instant = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const instant = () => motion() !== 'full';
 
 export function scrollToId(id: string) {
   const el = document.getElementById(id);

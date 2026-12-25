@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { skillGroups } from '../data/skills';
+import { Heading } from '../components/Heading';
 import { scene } from '../lib/scene';
 
 export function Skills() {
@@ -18,7 +19,7 @@ export function Skills() {
 
   return (
     <section id="skills" className="skills wrap" data-anchor="skills-section">
-      <h2>My technical universe</h2>
+      <Heading>My technical universe</Heading>
       <div className="skills-grid">
         <div className="skills-tabs" role="tablist" aria-label="Skill areas" ref={tabs} onKeyDown={keys}>
           {skillGroups.map((g, i) => (

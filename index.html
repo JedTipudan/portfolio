@@ -9,6 +9,16 @@
     <meta name="description" content="Jed Tipudan is a developer who transforms ideas into functional, immersive, and meaningful digital experiences." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Decide how much may move before anything paints. See src/lib/motion.ts.
+      (function (d, saved) {
+        try { saved = localStorage.getItem('motion'); } catch (e) {}
+        if (!saved && matchMedia('(prefers-reduced-motion: reduce)').matches) { saved = 'calm'; d.dataset.ask = ''; }
+        d.dataset.motion = saved || 'full';
+        // The title waits for the opening, but never for a slow connection.
+        setTimeout(function () { if (!d.classList.contains('has-3d')) d.classList.add('titles'); }, 3500);
+      })(document.documentElement);
+    </script>
     <!--head-->
   </head>
   <body>

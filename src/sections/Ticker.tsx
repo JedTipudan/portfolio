@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { projects } from '../data/projects';
+import { useMotion } from '../lib/motion';
 
 /** Two bands of project names. Scrolling pushes them; standing still lets them drift. */
 export function Ticker() {
-  const root = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null), full = useMotion() === 'full';
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!full) return;
     const el = root.current!;
     let raf = 0, x = 0, speed = 0, last = scrollY, then = performance.now();
     const tick = (now: number) => {
@@ -23,7 +24,7 @@ export function Ticker() {
     });
     io.observe(el);
     return () => { cancelAnimationFrame(raf); io.disconnect(); };
-  }, []);
+  }, [full]);
   const names = [...projects, ...projects].map((p, i) => <span key={i}>{p.name}</span>);
   return <div className="ticker" ref={root} aria-hidden="true"><div>{names}</div><div>{names}</div></div>;
 }
