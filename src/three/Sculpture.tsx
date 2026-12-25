@@ -56,7 +56,7 @@ const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 export function Sculpture({ still, calm, lite }: StageProps) {
   const { camera, viewport } = useThree();
   const group = useRef<THREE.Group>(null!), pane = useRef<THREE.Mesh>(null!);
-  const clock = useRef(0), intro = useRef(calm || scene.introDone ? 99 : 0), waited = useRef(0), plane = useRef(-4), last = useRef({ form: 0, pulse: 0 });
+  const clock = useRef(0), intro = useRef(calm || scene.introDone ? 99 : 0), waited = useRef(0), real = useRef(0), plane = useRef(-4), last = useRef({ form: 0, pulse: 0 });
   const sway = useMemo(() => new THREE.Euler(), []);
 
   const { solid, wire, u, chromeMat, wireMat, paneMat, skyMat } = useMemo(() => {
@@ -86,7 +86,7 @@ export function Sculpture({ still, calm, lite }: StageProps) {
     const inContact = !!contact && contact.top < innerHeight * 1.1 && (!hero || hero.bottom < 0);
     const box = inContact ? contact : hero;
     const visible = !!box && box.bottom > -innerHeight * 0.35 && box.top < innerHeight * 1.1;
-    if (scene.replay) { scene.replay = false; intro.current = 0; waited.current = 0; plane.current = -4; }
+    if (scene.replay) { scene.replay = false; intro.current = 0; waited.current = real.current = 0; plane.current = -4; }
     // Arrived somewhere else on the page: there is no opening to wait for.
     if (!scene.introDone && (!visible || inContact)) { intro.current = 99; onIntroDone(); }
     group.current.visible = pane.current.visible = visible;
@@ -110,7 +110,9 @@ export function Sculpture({ still, calm, lite }: StageProps) {
           if (scene.opening) intro.current = 0.001;
           else if (scene.portrait === 'none' || waited.current > 2.5) intro.current = OPENING;
         } else intro.current += dt;
-        if (scene.skipIntro || scrollY > innerHeight * 0.3) intro.current = 99;
+        // Skipped, scrolled past, or on a machine too slow to enjoy it.
+        real.current += Math.min(delta, 1);
+        if (scene.skipIntro || scrollY > innerHeight * 0.3 || real.current > 11) intro.current = 99;
       } else intro.current += dt;
       scene.intro = intro.current;
       const i = intro.current - OPENING;

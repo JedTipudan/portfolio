@@ -23,23 +23,34 @@ import { Threshold } from './sections/Threshold';
 
 const Stage = lazy(() => import('./three/Stage'));
 
-function canUseWebGL() {
-  try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
+/** Graphics built into the processor. Measured on an Intel UHD 620, glow effects alone cost it more than a whole frame. */
+const BUILT_IN = /Intel(?!.*Arc)|Radeon(\(TM\))? (RX )?(Vega \d+ )?(Graphics|\d+M)|Mali|Adreno|PowerVR|SwiftShader|llvmpipe|Basic Render/i;
+
+function probe(): 'none' | 'basic' | 'strong' {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (!gl) return 'none';
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return BUILT_IN.test(name) ? 'basic' : 'strong';
+  } catch { return 'none'; }
 }
 
 function Background({ covered }: { covered: boolean }) {
   const motion = useMotion(), small = useMedia('(max-width: 860px), (pointer: coarse)');
-  const [mode, setMode] = useState<'wait' | 'on' | 'off'>('wait');
+  const [mode, setMode] = useState<'wait' | 'basic' | 'strong'>('wait');
 
   // Without 3D the drawn signature takes over ("flat"), and nothing else changes.
   const fail = useCallback(() => { document.documentElement.classList.replace('has-3d', 'flat') || document.documentElement.classList.add('flat'); onIntroDone(); }, []);
 
   useEffect(() => {
     const saver = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (saver || !canUseWebGL()) { fail(); return; }
+    const gpu = saver ? 'none' : probe();
+    if (gpu === 'none') { fail(); return; }
     // Text and links first; 3D loads once the browser is free.
     const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
-    idle(() => setMode('on'));
+    idle(() => setMode(gpu));
   }, [fail]);
 
   useEffect(() => {
@@ -53,8 +64,8 @@ function Background({ covered }: { covered: boolean }) {
   }, []);
 
   const ready = useCallback(() => { document.documentElement.classList.add('has-3d'); if (motion !== 'full') onIntroDone(); }, [motion]);
-  if (mode !== 'on') return null;
-  return <Guard onFail={fail}><Suspense fallback={null}><Stage still={motion === 'off'} calm={motion !== 'full'} lite={small} paused={covered} onReady={ready} /></Suspense></Guard>;
+  if (mode === 'wait') return null;
+  return <Guard onFail={fail}><Suspense fallback={null}><Stage still={motion === 'off'} calm={motion !== 'full'} lite={small} glow={mode === 'strong' && !small} paused={covered} onReady={ready} /></Suspense></Guard>;
 }
 
 function Pages() {

@@ -71,6 +71,6 @@ scripts/       prerender step and tests
 - `public/models/props.glb` holds one emblem per project, also made in Blender. Each object is named after the project's `slug`, with two materials: `chrome`, and `core` for the parts that glow. A project without an emblem still works.
 - All metal, light and engraving is computed in shaders, so there are no texture downloads apart from the photo.
 
-**Performance:** text and links load first, then 3D once the browser is idle. Phones get fewer particles and no post-processing. If frames run slow, quality steps down by itself, and rendering stops when the scene is covered.
+**Performance:** text and links load first, then 3D once the browser is idle. Phones get fewer particles and no post-processing. Built-in graphics chips start without the glow effects, and if frames run slow, quality steps down by itself, and rendering stops when the scene is covered.
 
 **Accessibility:** keyboard navigation, quick jump with Ctrl K, visible focus, a skip link, and a motion switch in the navigation. Visitors whose device asks for less motion start in a quiet version with an offer to play everything; the choice is remembered (`src/lib/motion.ts`). Without WebGL the signature is drawn as an SVG, the portrait is the plain photo, and everything else keeps working.
